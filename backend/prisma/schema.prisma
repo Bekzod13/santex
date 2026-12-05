@@ -1,0 +1,154 @@
+datasource db {
+  provider = "sqlite"
+}
+
+generator client {
+  provider      = "prisma-client"
+  output        = "../src/generated/prisma"
+  moduleFormat  = "cjs"
+}
+
+model Admin {
+  id Int @id
+  login String @unique
+  password String
+  fio String
+  last_login_at DateTime?
+  registered_at DateTime @updatedAt
+}
+
+model Settings {
+  id Int @id
+  support_number String?
+  telegram_channel String?
+  instagram String?
+  privacy String?
+  price Int @default(10000)
+}
+
+model User {
+  id Int @id
+  phone String @unique
+  verify_code Int?
+  fio String
+  last_login_at DateTime?
+  registered_at DateTime @updatedAt
+
+  // relations
+  addresses Address[]
+}
+
+model Address {
+  id Int @id
+  user_id Int
+  name String?
+  address String?
+  lat Float
+  lon Float
+
+  // relations
+  user User @relation(references: [id], fields: [user_id])
+  orders Order[]
+}
+
+model Order {
+  id Int @id
+  address_id Int
+  description String?
+  price Float?
+  status String @default("ACTIVE")
+  type String @default("BASIC") // Basic or Fast
+  created_at DateTime @default(now())
+  plan_date DateTime?
+  rating Int?
+  comment String?
+
+  // relations
+  address Address @relation(references: [id], fields: [address_id])
+  images OrderImage[]
+  workers WorkerOrder[]
+}
+
+model OrderImage {
+  id Int @id
+  order_id Int
+  url String?
+
+  // relations
+  order Order @relation(references: [id], fields: [order_id])
+}
+
+model Category {
+  id Int @id
+  name String
+  image_url String?
+  
+    // relations
+  categories WorkerCategories[]
+}
+
+model Worker {
+  id Int @id
+  phone String @unique
+  verify_code Int?
+  fio String
+  last_login_at DateTime?
+  registered_at DateTime @updatedAt
+  experience Int?
+  avatar_url String?
+  balance Float @default(0)
+  lat Float?
+  lon Float?
+  rating Float?
+  bio String?
+
+  // relations
+  categories WorkerCategories[]
+  payments Payment[]
+  schedule Schedule[]
+  orders WorkerOrder[]
+}
+
+model WorkerCategories {
+  id Int @id
+  worker_id Int
+  category_id Int
+   
+  // relations
+  worker Worker @relation(references: [id], fields: [worker_id])
+  category Category @relation(references: [id], fields: [category_id])
+}
+
+model Payment {
+  id Int @id
+  worker_id Int
+  amount Float
+  type String
+  created_at DateTime @default(now())
+
+  // relations
+  worker Worker @relation(references: [id], fields: [worker_id])
+}
+
+model Schedule {
+  id Int @id
+  worker_id Int
+  day String
+  start String
+  end String 
+
+  // relations
+  worker Worker @relation(references: [id], fields: [worker_id])
+}
+
+model WorkerOrder {
+  id Int @id
+  worker_id Int
+  order_id Int
+  worker_aggree Boolean @default(false)
+  user_aggree Boolean @default(false)
+
+  // relations
+  worker Worker @relation(references: [id], fields: [worker_id])
+  order Order @relation(references: [id], fields: [order_id])
+}
